@@ -25,7 +25,7 @@ type ResourceCounts = {
 };
 
 async function fetchReservationSettings(): Promise<ReservationSettings | null> {
-  return await safeFetchJson("/api/globals/reservation-settings?depth=2&draft=false");
+  return await safeFetchJson("/api/reservations/activity-settings");
 }
 
 async function fetchResourceCounts(): Promise<ResourceCounts | null> {
@@ -68,7 +68,7 @@ type ActivityCardProps = {
   loading: boolean;
   enabled: boolean;
   disabledMsg?: string;
-  price: number;
+  price: number | undefined;
   countLabel: string;
   href: string;
   ctaLabel: string;
@@ -112,7 +112,7 @@ function ActivityCard({
                 <Link href={href}>{ctaLabel}</Link>
               </Button>
               <span className="text-xs font-medium text-white/80 shrink-0">
-                {price} zł / godz. · {countLabel}
+                {price === undefined ? "Cena chwilowo niedostępna" : `${price} zł / godz.`} · {countLabel}
               </span>
             </MotionWrap>
           ) : (
@@ -171,8 +171,8 @@ export default function RozrywkaPage() {
   const billiardEnabled = settings?.billiard?.enabled ?? true;
   const bowlingEnabled = settings?.bowling?.enabled ?? true;
 
-  const billiardPrice = settings?.billiard?.pricePerHour ?? 50;
-  const bowlingPrice = settings?.bowling?.pricePerHour ?? 120;
+  const billiardPrice = settings?.billiard?.pricePerHour;
+  const bowlingPrice = settings?.bowling?.pricePerHour;
 
   const billiardDisabledMsg = settings?.billiard?.disabledMessage?.trim();
   const bowlingDisabledMsg = settings?.bowling?.disabledMessage?.trim();
